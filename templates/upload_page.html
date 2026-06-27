@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="card shadow-sm p-4">
+        <h2>Upload</h2>
+        <p>You can upload new logs here</p>
+        <form>
+            <label for="service-name">Which service generated this file? : </label>
+            <select id="service-name">
+                {% for service_name in service_names %}
+                    <option value="{{service_name}}">
+                        {{service_name}}
+                    </option>
+                {% endfor %}
+            </select>
+            <label for="file-upload">Enter log file here:</label>
+            <input type="file" id="file-upload" name='logFile' accept=".txt,.log" required>
+            <button type="submit" onclick="uploadFile(event)">Submit</button>
+        </form>
+    </div>
+    </div>
+    <!-- provides the upload logic -->
+    <script src=" {{url_for('static', filename='js/upload_logic.js')}} "></script>
+{% endblock %}

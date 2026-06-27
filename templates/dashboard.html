@@ -1,8 +1,38 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="card shadow-sm p-4 text-center">
-    <h2>Welcome to the Hidden Realm, {{ name }}!</h2>
-    <p class="text-muted">You have successfully authenticated via PostgreSQL.</p>
+<div class="card shadow-sm p-5 w-100">
+    <h2>Dashboard</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Created at</th>
+                    <th scope="col">Logs level</th>
+                    <th scope="col">Service names</th>
+                    <th scope="col">Message</th>
+                    <th scope="col">Metadata</th>
+                    <th scope="col">Request ID</th>
+                    <th scope="col">Imported by</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <th>1</th>
+                    <th>2</th>
+                    <th>3</th>
+                    <th>4</th>
+                    <th>5</th>
+                    <th>6</th>
+                    <th>7</th>
+                    <th>8</th>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <a href="{{ url_for('log_upload') }}" class="btn btn-secondary mt-3">Add a new log</a>
     <a href="{{ url_for('auth.logout') }}" class="btn btn-danger mt-3">Logout</a>
 </div>
 {% endblock %}
