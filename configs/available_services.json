@@ -1,6 +1,6 @@
 [
     {
-        "service_name": "sshd",
-        "versions": [1]
+        "name": "sshd",
+        "versions": ["10.3p1"]
     }
 ]

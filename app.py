@@ -7,6 +7,7 @@ from extensions import db, login_manager
 from auth import auth_bp
 from db_env_validation import db_env
 from background_processor import process_log_background
+from basic_utils import combine_service_info
 from models import Log
 
 app = Flask(__name__)
@@ -23,7 +24,7 @@ with open("configs/available_services.json") as f:
    service_names:list[str] = []
    for service in services:
       for version in service["versions"]:
-         service_names.append(service["service_name"]+"_v"+str(version))
+         service_names.append(combine_service_info(service["name"],version))
 
 @app.route("/")
 def index():
@@ -57,12 +58,8 @@ def log_upload():
          # fallback
          log_text = raw_bytes.decode('latin-1')
 
-      print(f"--- Start of log for {service_name} ---")
-      print(log_text[:100])
-      print("----------------------------------------")
-
       app = current_app._get_current_object()
-      process_log_background(app, log_text, service_name)
+      process_log_background(app, log_text, service_name, current_user.username)
       return jsonify({
         "status": "accepted",
         "message": f"Log received for {service}. Processing in background..."
