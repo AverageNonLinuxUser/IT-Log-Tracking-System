@@ -6,6 +6,8 @@ dist/
 wheels/
 *.egg-info
 .env
+migrations
+migrations/
 
 # Virtual environments
 .venv

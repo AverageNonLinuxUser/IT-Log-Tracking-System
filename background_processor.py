@@ -16,6 +16,7 @@ def process_log_background(app, raw_text:str, service_name:str, imported_by_user
         try:
             db.session.bulk_insert_mappings(Log, parsed_info)
             db.session.commit()
+            print(f"[Thread] Adding the extracted info to the database.")
 
         except Exception as e:
             db.session.rollback()

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
-    <div class="card shadow-sm p-4">
+    <div class="card shadow-sm p-4 mx-auto" style="max-width: 600px;">
         <h2>Upload</h2>
         <p>You can upload new logs here</p>
         <form>
@@ -11,10 +11,10 @@
                         {{service_name}}
                     </option>
                 {% endfor %}
-            </select>
+            </select><br>
             <label for="file-upload">Enter log file here:</label>
-            <input type="file" id="file-upload" name='logFile' accept=".txt,.log" required>
-            <button type="submit" onclick="uploadFile(event)">Submit</button>
+            <input type="file" id="file-upload" name='logFile' accept=".txt,.log" required><br>
+            <button class="btn btn-primary" type="submit" onclick="uploadFile(event)">Submit</button>
         </form>
     </div>
     </div>

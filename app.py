@@ -2,6 +2,7 @@
 import json, threading
 from flask import Flask, render_template, request, jsonify, current_app
 from flask_login import login_required, current_user
+from flask_migrate import Migrate
 # importing from other python files
 from extensions import db, login_manager
 from auth import auth_bp
@@ -16,6 +17,7 @@ app.config['SECRET_KEY'] = db_env["SECRET_KEY"]
 app.config['SQLALCHEMY_DATABASE_URI'] = db_env["DB_URL"]
 app.register_blueprint(auth_bp)
 db.init_app(app)
+migrate = Migrate(app, db)
 login_manager.init_app(app)
 login_manager.login_view = 'auth.login'
 with open("configs/available_services.json") as f:
@@ -28,7 +30,7 @@ with open("configs/available_services.json") as f:
 
 @app.route("/")
 def index():
-   return "Hello World"
+   return render_template("index.html")
 
 @app.get("/dashboard")
 @login_required
