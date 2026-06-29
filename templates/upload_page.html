@@ -14,7 +14,8 @@
             </select><br>
             <label for="file-upload">Enter log file here:</label>
             <input type="file" id="file-upload" name='logFile' accept=".txt,.log" required><br>
-            <button class="btn btn-primary" type="submit" onclick="uploadFile(event)">Submit</button>
+            <button class="btn btn-outline-success" type="submit" onclick="uploadFile(event)">Submit</button>
+            <a href="{{ url_for('dashboard')  }}" class="btn btn-outline-danger">Back</a>
         </form>
     </div>
     </div>

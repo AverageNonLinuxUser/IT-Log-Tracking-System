@@ -1,8 +1,9 @@
 # module imports
 import json, threading
-from flask import Flask, render_template, request, jsonify, current_app
+from flask import Flask, render_template, request, jsonify, current_app, redirect
 from flask_login import login_required, current_user
 from flask_migrate import Migrate
+from sqlalchemy import cast, String, Integer
 # importing from other python files
 from extensions import db, login_manager
 from auth import auth_bp
@@ -20,27 +21,54 @@ db.init_app(app)
 migrate = Migrate(app, db)
 login_manager.init_app(app)
 login_manager.login_view = 'auth.login'
-with open("configs/available_services.json") as f:
-   services = json.load(f)
+
+with open("configs/drop_down_options.json") as f:
+   configs = json.load(f)
+   services: list[dict[str,any]] = configs["available_services"]
+   order_options: list[str] = configs["order_by"]
+   logs_col_names: list[str] = configs["tables"]["logs"]
    print("[Info] Available log types : ",services)
-   service_names:list[str] = []
+   print("[Info] Table logs column names : ",logs_col_names)
+   service_names: list[str] = []
    for service in services:
       for version in service["versions"]:
          service_names.append(combine_service_info(service["name"],version))
 
-@app.route("/")
+@app.route("/", methods=["GET"])
 def index():
    return render_template("index.html")
 
-@app.get("/dashboard")
 @login_required
+@app.route("/dashboard", methods=["GET"])
 def dashboard():
-   logs = Log.query.all()
-   return render_template("dashboard.html", logs=logs)
+   return redirect("/dashboard/view")
 
-@app.route("/dashboard/upload",methods = ["GET","POST"])
 @login_required
-def log_upload():
+@app.route("/dashboard/view", methods=["GET"])
+def view_logs():
+   default = {'page':1, 'order_by':'created_at', 'search_by':logs_col_names[0], 'search':''}
+   configs = {**default, **request.args}
+   configs["page"] = int(configs["page"])
+   column = getattr(Log, configs["search_by"])
+
+   if isinstance(column.type, String):
+      filter_condition = column.ilike(f"%{configs['search']}%")
+
+   else:
+      filter_condition = cast(column, String).ilike(f"%{configs['search']}%")
+
+   if configs['search'] != '':
+      query = db.select(Log).order_by(getattr(Log, configs['order_by']).desc()).filter(filter_condition)
+   
+   else:
+      query = db.select(Log).order_by(getattr(Log, configs['order_by']).desc())
+
+   pagination = db.paginate(query, page=configs['page'], per_page=20, error_out=False)
+   return render_template("dashboard.html", pagination=pagination, **configs,order_by_options=order_options, logs_col_names=logs_col_names)
+
+@login_required
+@app.route("/dashboard/upload",methods = ["GET","POST"])
+def upload_log():
    if request.method == "GET":
       return render_template("upload_page.html", service_names=service_names)
    
@@ -57,8 +85,10 @@ def log_upload():
          log_text = raw_bytes.decode('utf-8')
 
       except UnicodeDecodeError:
-         # fallback
-         log_text = raw_bytes.decode('latin-1')
+         return jsonify({
+            "status": "failed",
+            "message": "Failed to decode the text."
+         }), 400
 
       app = current_app._get_current_object()
       process_log_background(app, log_text, service_name, current_user.username)

@@ -2,11 +2,6 @@ import re
 from datetime import datetime, timezone
 
 def parse(raw_log_text: str, imported_by_username: str) -> list[dict]:
-    """
-    Parses raw sshd syslog text and returns a list of dictionaries 
-    mapped to the SQLAlchemy Log schema.
-    """
-    
     # Regex to match standard syslog format: Month Day Time Hostname Service[PID]: Message
     syslog_pattern = re.compile(
         r'^(?:\\s*)?'                         # Ignore source tags if present

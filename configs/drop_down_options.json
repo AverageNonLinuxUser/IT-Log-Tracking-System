@@ -1,0 +1,12 @@
+{
+    "order_by":["id","created_at","level","service_name","message","request_id","imported_by"],
+    "available_services":[
+        {
+            "name": "sshd",
+            "versions": ["10.3p1"]
+        }
+    ],
+    "tables":{
+        "logs":["id","created_at","level","service_name","message","request_id","imported_by"]
+    }
+}
